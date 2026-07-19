@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  ::selection {
+    background-color: #101b3320;
+  }
+  :focus-visible {
+    outline: 2px solid #3f7d6e;
+    outline-offset: 2px;
+  }
+}

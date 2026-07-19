@@ -1,0 +1,99 @@
+from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models import Curriculum, ReviewReport, ReviewFinding, User, RoleEnum
+from app.schemas import ReviewRequest, ReviewReportOut
+from app.auth import require_roles, get_current_user
+from app.agents import review as review_agent
+
+router = APIRouter(prefix="/review", tags=["review"])
+
+REVIEW_ROLES = (
+    RoleEnum.SUPER_ADMIN,
+    RoleEnum.CURRICULUM_DEVELOPER,
+    RoleEnum.ACADEMIC_PLANNER,
+    RoleEnum.ACCREDITATION_OFFICER,
+    RoleEnum.QUALITY_ASSURANCE_OFFICER,
+    RoleEnum.EXTERNAL_EXAMINER,
+    RoleEnum.INDUSTRY_REVIEWER,
+)
+
+
+@router.post("/", response_model=ReviewReportOut)
+def run_review(
+    payload: ReviewRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(*REVIEW_ROLES)),
+):
+    curriculum = None
+    discipline_hint = "general"
+    content = None
+
+    if payload.curriculum_id:
+        curriculum = db.query(Curriculum).filter(Curriculum.id == payload.curriculum_id).first()
+        if not curriculum:
+            raise HTTPException(status_code=404, detail="Curriculum not found")
+        content = curriculum.generated_content
+        discipline_hint = curriculum.discipline
+    elif not payload.raw_curriculum_text:
+        raise HTTPException(
+            status_code=400,
+            detail="Provide either curriculum_id (an existing curriculum) or raw_curriculum_text.",
+        )
+    else:
+        # Reviewing an external/pasted curriculum not yet stored: create a lightweight
+        # placeholder curriculum record so the review report has something to attach to.
+        curriculum = Curriculum(
+            title="Uploaded curriculum for review",
+            discipline="unspecified",
+            level="unspecified",
+            status="external",
+            generated_content={},
+        )
+        db.add(curriculum)
+        db.flush()
+
+    result = review_agent.review_curriculum(
+        curriculum_content=content,
+        raw_text=payload.raw_curriculum_text,
+        discipline_hint=discipline_hint,
+        target_frameworks=payload.target_frameworks,
+    )
+
+    report = ReviewReport(
+        curriculum_id=curriculum.id,
+        overall_score=result.get("overall_score"),
+        summary=result.get("summary"),
+    )
+    db.add(report)
+    db.flush()
+
+    for f in result.get("findings", []):
+        db.add(ReviewFinding(
+            report_id=report.id,
+            category=f.get("category", "unspecified"),
+            severity=f.get("severity", "medium"),
+            description=f.get("description", ""),
+            reason=f.get("reason", ""),
+            supporting_standard=f.get("supporting_standard"),
+            evidence=f.get("evidence"),
+            confidence=f.get("confidence", 0.0),
+            recommendation=f.get("recommendation"),
+            alternative_recommendation=f.get("alternative_recommendation"),
+        ))
+
+    db.commit()
+    db.refresh(report)
+    return report
+
+
+@router.get("/{curriculum_id}", response_model=List[ReviewReportOut])
+def list_reviews_for_curriculum(
+    curriculum_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    return db.query(ReviewReport).filter(ReviewReport.curriculum_id == curriculum_id).order_by(
+        ReviewReport.created_at.desc()
+    ).all()
