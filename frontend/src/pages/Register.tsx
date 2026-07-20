@@ -116,7 +116,22 @@ export default function Register() {
             className="w-full rounded-sm border border-line px-3 py-2 text-sm focus:border-ink"
           />
         </div>
-        {error && <p className="text-xs text-caution">{error}</p>}
+        {error && (
+          <div className={`rounded-sm p-3 text-xs border ${
+            error.includes("Authentication required") || error.includes("Only administrators")
+              ? "bg-amber-50 border-amber-200 text-amber-800"
+              : "bg-red-50 border-red-200 text-caution"
+          }`}>
+            {error.includes("Authentication required") || error.includes("Only administrators") ? (
+              <div>
+                <p className="font-semibold mb-0.5">Public Registration Closed</p>
+                <p>An administrator is already configured. New users must be enrolled by an administrator.</p>
+              </div>
+            ) : (
+              error
+            )}
+          </div>
+        )}
         <button
           type="submit"
           disabled={loading}

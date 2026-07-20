@@ -42,6 +42,7 @@ export const api = {
   },
 
   me: () => request("/auth/me"),
+  listUsers: () => request("/auth/users"),
 
   logout: () => localStorage.removeItem("token"),
 

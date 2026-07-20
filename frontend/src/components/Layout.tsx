@@ -12,6 +12,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const isAdmin = user && (user.role === "super_administrator" || user.role === "institution_administrator");
+  const visibleNavItems = [
+    ...navItems,
+    ...(isAdmin ? [{ to: "/users", label: "Users" }] : []),
+  ];
+
   return (
     <div className="min-h-screen bg-paper">
       <header className="border-b border-line bg-white">
@@ -25,7 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </div>
           <nav className="flex items-center gap-6">
-            {navItems.map((item) => (
+            {visibleNavItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
