@@ -50,6 +50,8 @@ export const api = {
   getCurriculum: (id: string) => request(`/curricula/${id}`),
   generateCurriculum: (payload: any) =>
     request("/curricula/generate", { method: "POST", body: JSON.stringify(payload) }),
+  updateCurriculum: (id: string, payload: { title?: string; institution?: string; status?: string }) =>
+    request(`/curricula/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
 
   runReview: (payload: any) => request("/review/", { method: "POST", body: JSON.stringify(payload) }),
   listReviews: (curriculumId: string) => request(`/review/${curriculumId}`),

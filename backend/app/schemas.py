@@ -82,6 +82,17 @@ class GenerateCurriculumRequest(BaseModel):
     notes: Optional[str] = None
 
 
+class CurriculumUpdate(BaseModel):
+    """Partial update for an existing curriculum: content edits and/or a status
+    transition (draft -> in_review -> approved, or back to draft for revision).
+    Only the fields provided are changed; role and transition legality are
+    enforced in the router, not here."""
+    title: Optional[str] = None
+    institution: Optional[str] = None
+    generated_content: Optional[CurriculumContent] = None
+    status: Optional[str] = None  # "draft" | "in_review" | "approved"
+
+
 class CurriculumOut(BaseModel):
     id: str
     title: str

@@ -2,6 +2,33 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../api";
 import EvidenceCard from "../components/EvidenceCard";
+import { useAuth } from "../context/AuthContext";
+
+// Mirrors backend/app/routers/curricula.py -- keep these two in sync.
+const EDITOR_ROLES = [
+  "super_administrator",
+  "curriculum_developer",
+  "academic_planner",
+  "institution_administrator",
+  "faculty_administrator",
+  "department_administrator",
+];
+const APPROVER_ROLES = [
+  "super_administrator",
+  "institution_administrator",
+  "faculty_administrator",
+  "department_administrator",
+  "accreditation_officer",
+  "quality_assurance_officer",
+];
+const STATUS_TRANSITIONS: Record<string, { to: string; label: string; roles: string[] }[]> = {
+  draft: [{ to: "in_review", label: "Submit for review", roles: EDITOR_ROLES }],
+  in_review: [
+    { to: "approved", label: "Approve", roles: APPROVER_ROLES },
+    { to: "draft", label: "Send back for revision", roles: [...EDITOR_ROLES, ...APPROVER_ROLES] },
+  ],
+  approved: [{ to: "draft", label: "Reopen for revision", roles: APPROVER_ROLES }],
+};
 
 interface Course {
   code?: string;
@@ -56,10 +83,12 @@ function ListSection({ title, items }: { title: string; items?: string[] }) {
 
 export default function CurriculumDetail() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [curriculum, setCurriculum] = useState<Curriculum | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState(false);
+  const [statusUpdating, setStatusUpdating] = useState(false);
   const [feedbackRating, setFeedbackRating] = useState<number | null>(null);
   const [feedbackComment, setFeedbackComment] = useState("");
   const [feedbackSent, setFeedbackSent] = useState(false);
@@ -85,6 +114,20 @@ export default function CurriculumDetail() {
       setError(err.message);
     } finally {
       setReviewing(false);
+    }
+  };
+
+  const transitionStatus = async (to: string) => {
+    if (!id) return;
+    setStatusUpdating(true);
+    setError(null);
+    try {
+      const updated = await api.updateCurriculum(id, { status: to });
+      setCurriculum(updated);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setStatusUpdating(false);
     }
   };
 
@@ -134,6 +177,18 @@ export default function CurriculumDetail() {
               </div>
             </div>
           )}
+          {(STATUS_TRANSITIONS[curriculum.status] || [])
+            .filter((t) => !!user && t.roles.includes(user.role))
+            .map((t) => (
+              <button
+                key={t.to}
+                onClick={() => transitionStatus(t.to)}
+                disabled={statusUpdating}
+                className="rounded-sm border border-line px-3 py-2 text-xs text-ink-light hover:border-ink hover:text-ink disabled:opacity-50"
+              >
+                {statusUpdating ? "Updating…" : t.label}
+              </button>
+            ))}
           <button
             onClick={runReview}
             disabled={reviewing}
