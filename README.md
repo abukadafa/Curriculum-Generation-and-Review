@@ -14,19 +14,26 @@ and a feedback-learning loop are all implemented and tested end-to-end.
 **Backend (FastAPI, `/backend`)**
 - Auth: registration, JWT login, `/auth/me` (`app/auth.py`, `app/routers/auth.py`)
 - RBAC: full 15-role enum (`app/models.py::RoleEnum`) enforced via `require_roles()` dependency
-- Standards ingestion: PDF/DOCX/text upload → chunking → embedding → Qdrant indexing
-  (`app/rag.py`, `app/routers/standards.py`)
+- Standards ingestion: PDF/DOCX/text upload → chunking → embedding → Qdrant indexing, **plus**
+  LLM-based extraction of discrete, citable standard descriptors (each with a stable
+  `descriptor_id`) from the same document (`app/rag.py`, `app/routers/standards.py`)
 - Curriculum Generation Agent: RAG-grounded generation producing structured curriculum content
   **and** a parallel per-section explanation object (reason, supporting standards, confidence,
   evidence, alternative recommendation, risk note) (`app/agents/generation.py`)
 - Curriculum Review Agent: gap analysis against the standards corpus across all 14 finding
   categories from the master prompt, each with the same explainability shape
   (`app/agents/review.py`)
+- Compliance Classification Agent: classifies every learning outcome against the descriptor pool
+  using the tri-label contract from the revised proposal (Section 10.8, "Template B") —
+  `{label: aligned | partially_aligned | not_aligned, confidence, matched_descriptor_id}` —
+  and persists one record per outcome per review (`app/agents/classification.py`). This is the
+  software realization of the classification *stage* of the hybrid pipeline (Section 10.7);
+  see "On the DeBERTa-v3 / LLaMA 3 architecture" below for what that does and doesn't mean.
 - Feedback Learning Agent: logs expert corrections/ratings and folds prior corrections into
   future generation prompts as few-shot guidance (`app/agents/feedback_learning.py`)
 - Quality scoring derived from explanation confidence scores
-- Full persistence layer: users, standards documents + chunks, curricula, review reports +
-  findings, feedback (`app/models.py`)
+- Full persistence layer: users, standards documents + chunks + descriptors, curricula, review
+  reports + findings + compliance classifications, feedback (`app/models.py`)
 
 **Frontend (React + TypeScript + Tailwind, `/frontend`)**
 - Auth flow (login/register), curriculum dashboard, generation form, curriculum detail view
@@ -34,10 +41,37 @@ and a feedback-learning loop are all implemented and tested end-to-end.
 - Signature UI element: the `EvidenceCard` component (`src/components/EvidenceCard.tsx`) — every
   AI-generated claim in the interface is shown with a confidence dial, supporting standard tags,
   and a quoted evidence excerpt, so the explainability requirement is visible, not just logged
+- Standards page: each ingested document can be expanded to show its extracted descriptors
+  (`descriptor_id` + statement), and the framework field now suggests the accreditation,
+  data-protection, and ISO/IEC bodies named in the revised proposal (NUC BMAS/CCMAS, COREN,
+  ICAN, NBTE, CPN, NDPA 2023, NITDA/NAIS, ISO/IEC 42001, ISO/IEC TR 24028, ISO/IEC 25010,
+  ISO/IEC 23053) (`src/pages/Standards.tsx`)
+- Review page: a compliance-classification panel showing each learning outcome's tri-label
+  badge, confidence, and matched descriptor, alongside the existing findings list
+  (`src/pages/Review.tsx`)
 
 **Infrastructure**
 - `docker-compose.yml`: Postgres, Qdrant, backend, frontend — one command to run the full stack
 - Dockerfiles for both services
+
+## On the DeBERTa-v3 / LLaMA 3 architecture (Section 10 of the revised proposal)
+
+The revised proposal is explicit — partly in response to seminar feedback — that generation and
+classification are two architecturally distinct components: a fine-tuned **decoder** model
+(LLaMA 3) for drafting, and a separately fine-tuned **encoder-only** model (DeBERTa-v3) for
+compliance classification, interacted with via the structured, non-generative contract in
+Section 10.8 ("Template B").
+
+This codebase implements that *contract* — `StandardDescriptor`, `ComplianceClassification`,
+`app/agents/classification.py`'s `{label, confidence, matched_descriptor_id}` output — today,
+but both the generation and classification stages currently call the same general-purpose LLM
+(via `app/llm.py`), not the two fine-tuned checkpoints described in Objectives 3–4. The
+classification agent is written under a strict, structured-output prompt specifically so it can
+be swapped for the real fine-tuned DeBERTa-v3 model later without any caller needing to change:
+`classify_outcomes()` is the seam. Building the actual labelled corpus (Objective 2), fine-tuning
+DeBERTa-v3 and LLaMA 3 on it (Objectives 3–4), and benchmarking them against this LLM-based
+baseline (Objective 5 / Section 12.7) remain the next phase of work, not something a software
+build alone can substitute for.
 
 ## What's deliberately not yet built
 
@@ -123,24 +157,26 @@ npm run dev
                       │  ├────────────┤  ├──────────────────┤ │
                       │  │ standards  │  │ review agent     │ │
                       │  │ ingestion  │  ├──────────────────┤ │
-                      │  ├────────────┤  │ feedback learning│ │
-                      │  │ curricula  │  └──────────────────┘ │
-                      │  │ / review   │           │           │
-                      │  │ / feedback │           ▼           │
-                      │  └────────────┘   ┌────────────────┐  │
-                      │        │          │  Anthropic API  │  │
-                      │        ▼          └────────────────┘  │
-                      │  ┌────────────┐           ▲           │
-                      │  │ PostgreSQL │           │           │
-                      │  └────────────┘   ┌────────────────┐  │
-                      │        ▲          │ RAG (rag.py)   │  │
-                      │        └──────────┤ embed+retrieve │  │
-                      │                   └───────┬────────┘  │
-                      └───────────────────────────┼───────────┘
-                                                   ▼
-                                          ┌────────────────┐
-                                          │     Qdrant      │
-                                          └────────────────┘
+                      │  ├────────────┤  │ classification   │ │
+                      │  │ curricula  │  │ agent (Tmpl. B)  │ │
+                      │  │ / review   │  ├──────────────────┤ │
+                      │  │ / feedback │  │ feedback learning│ │
+                      │  └─────┬──────┘  └────────┬─────────┘ │
+                      │        │                   │           │
+                      │        ▼                   ▼           │
+                      │  ┌────────────┐   ┌────────────────┐   │
+                      │  │ PostgreSQL │   │  Anthropic API  │   │
+                      │  └────────────┘   └────────────────┘   │
+                      │                            ▲           │
+                      │                   ┌────────┴───────┐   │
+                      │                   │  RAG (rag.py)  │   │
+                      │                   │ embed+retrieve │   │
+                      │                   └────────┬───────┘   │
+                      └────────────────────────────┼───────────┘
+                                                     ▼
+                                            ┌────────────────┐
+                                            │     Qdrant      │
+                                            └────────────────┘
 ```
 
 ## Repo layout
@@ -148,7 +184,7 @@ npm run dev
 ```
 backend/
   app/
-    agents/           # Generation, Review, Feedback Learning agents
+    agents/           # Generation, Review, Classification, Feedback Learning agents
     routers/           # auth, standards, curricula, review, feedback
     main.py, models.py, schemas.py, auth.py, rag.py, llm.py, config.py, database.py
   requirements.txt, Dockerfile, .env.example

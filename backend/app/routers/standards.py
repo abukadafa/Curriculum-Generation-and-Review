@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import StandardDocument, DocumentChunk, User, RoleEnum
-from app.schemas import StandardDocumentOut
+from app.models import StandardDocument, DocumentChunk, StandardDescriptor, User, RoleEnum
+from app.schemas import StandardDocumentOut, DescriptorOut
 from app.auth import require_roles, get_current_user
 from app import rag
 
@@ -51,9 +51,33 @@ async def upload_standard(
     for point_id, idx, chunk_text in indexed:
         db.add(DocumentChunk(document_id=doc.id, point_id=point_id, chunk_index=idx, text=chunk_text))
 
+    # Also extract discrete, citable descriptors (Section 10.8 "Template B" candidates)
+    # so the classification layer has something concrete to match learning outcomes
+    # against. Best-effort: never blocks ingestion if extraction fails or finds nothing.
+    for d in rag.extract_descriptors(text, framework, title):
+        db.add(StandardDescriptor(
+            document_id=doc.id,
+            descriptor_id=d["descriptor_id"],
+            text=d["text"],
+            framework=framework,
+            discipline=discipline,
+        ))
+
     db.commit()
     db.refresh(doc)
     return doc
+
+
+@router.get("/{document_id}/descriptors", response_model=List[DescriptorOut])
+def list_descriptors(
+    document_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    doc = db.query(StandardDocument).filter(StandardDocument.id == document_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Standards document not found")
+    return db.query(StandardDescriptor).filter(
+        StandardDescriptor.document_id == document_id
+    ).order_by(StandardDescriptor.descriptor_id).all()
 
 
 @router.get("/", response_model=List[StandardDocumentOut])

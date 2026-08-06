@@ -18,6 +18,7 @@ from qdrant_client.http import models as qmodels
 from sentence_transformers import SentenceTransformer
 
 from app.config import settings
+from app import llm
 
 _embedder: SentenceTransformer | None = None
 _qdrant: QdrantClient | None = None
@@ -144,3 +145,64 @@ def retrieve(query: str, top_k: int | None = None, frameworks: List[str] | None 
         }
         for h in hits
     ]
+
+
+_DESCRIPTOR_SYSTEM_PROMPT = """You extract discrete, citable standard/accreditation descriptors from a
+standards document (e.g. NUC BMAS/CCMAS, ABET, COREN, ISO/IEC). A descriptor is a single, self-contained
+requirement or competency statement -- the kind of statement a curriculum learning outcome would be
+checked against, one at a time. Do not summarise the whole document into one item; split it into as
+many distinct descriptors as the text actually supports.
+
+Return a single JSON object: {"descriptors": [{"descriptor_id": str, "text": str}, ...]}
+
+- "descriptor_id" must be a short, stable, human-readable code you invent from the framework and an
+  index, e.g. "NUC-CCMAS-014", "ABET-SO-3", "ISO25010-012". Never reuse a code within the same response.
+- "text" is the descriptor statement itself, quoted or closely paraphrased from the source, under 60 words.
+- If the supplied text contains no extractable discrete requirements (e.g. it is purely narrative),
+  return {"descriptors": []}.
+"""
+
+
+def extract_descriptors(text: str, framework: str, title: str, max_words: int = 6000) -> List[dict]:
+    """LLM-based extraction of discrete standard descriptors from an ingested document's text.
+
+    This is a software-realized stand-in for the labelled-corpus/classification pipeline described
+    in the research proposal (Objective 2/3, Section 10.4): it gives each requirement statement a
+    stable descriptor_id so the classification layer (app.agents.classification) has something
+    concrete to match learning outcomes against and cite as `matched_descriptor_id` (Template B,
+    Section 10.8). Bounded to the first `max_words` words per document to keep ingestion latency and
+    cost predictable; long documents are ingested in full for RAG chunking/retrieval regardless.
+    """
+    words = text.split()
+    if not words:
+        return []
+    excerpt = " ".join(words[:max_words])
+
+    user_prompt = f"""Document title: {title}
+Framework: {framework}
+
+Document text:
+---
+{excerpt}
+---
+
+Extract the descriptors as instructed."""
+
+    try:
+        result = llm.complete_json(_DESCRIPTOR_SYSTEM_PROMPT, user_prompt, max_tokens=4096)
+    except Exception:
+        # Descriptor extraction is an enrichment step, not required for RAG ingestion itself --
+        # a failure here should never block a standards document upload.
+        return []
+
+    descriptors = result.get("descriptors", [])
+    seen_ids = set()
+    cleaned = []
+    for d in descriptors:
+        desc_id = str(d.get("descriptor_id") or "").strip()
+        desc_text = str(d.get("text") or "").strip()
+        if not desc_id or not desc_text or desc_id in seen_ids:
+            continue
+        seen_ids.add(desc_id)
+        cleaned.append({"descriptor_id": desc_id, "text": desc_text})
+    return cleaned

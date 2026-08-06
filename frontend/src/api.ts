@@ -61,6 +61,7 @@ export const api = {
   listStandards: () => request("/standards/"),
   uploadStandard: (formData: FormData) =>
     request("/standards/upload", { method: "POST", body: formData }),
+  listDescriptors: (documentId: string) => request(`/standards/${documentId}/descriptors`),
 };
 
 export { getToken };

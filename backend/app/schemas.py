@@ -3,7 +3,7 @@ from typing import Optional, List, Any
 
 from pydantic import BaseModel, EmailStr
 
-from app.models import RoleEnum
+from app.models import RoleEnum, AlignmentLabel
 
 
 # ---------- Auth ----------
@@ -115,6 +115,21 @@ class FindingOut(BaseModel):
     confidence: float
     recommendation: Optional[str] = None
     alternative_recommendation: Optional[str] = None
+    matched_descriptor_id: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+# ---------- Compliance classification (Template B, research Section 10.8) ----------
+
+class ComplianceClassificationOut(BaseModel):
+    course_code: Optional[str] = None
+    outcome_text: str
+    label: AlignmentLabel
+    confidence: float
+    matched_descriptor_id: Optional[str] = None
+    matched_descriptor_text: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -126,6 +141,7 @@ class ReviewReportOut(BaseModel):
     overall_score: Optional[float] = None
     summary: Optional[str] = None
     findings: List[FindingOut] = []
+    classifications: List[ComplianceClassificationOut] = []
     created_at: datetime
 
     class Config:
@@ -161,6 +177,17 @@ class StandardDocumentOut(BaseModel):
     discipline: Optional[str] = None
     raw_text_length: int
     created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class DescriptorOut(BaseModel):
+    id: str
+    descriptor_id: str
+    text: str
+    framework: str
+    discipline: Optional[str] = None
 
     class Config:
         from_attributes = True

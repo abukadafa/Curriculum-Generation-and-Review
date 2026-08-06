@@ -4,10 +4,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Curriculum, ReviewReport, ReviewFinding, User, RoleEnum
+from app.models import (
+    Curriculum, ReviewReport, ReviewFinding, ComplianceClassification,
+    StandardDescriptor, User, RoleEnum,
+)
 from app.schemas import ReviewRequest, ReviewReportOut
 from app.auth import require_roles, get_current_user
 from app.agents import review as review_agent
+from app.agents import classification as classification_agent
 
 router = APIRouter(prefix="/review", tags=["review"])
 
@@ -83,7 +87,34 @@ def run_review(
             confidence=f.get("confidence", 0.0),
             recommendation=f.get("recommendation"),
             alternative_recommendation=f.get("alternative_recommendation"),
+            matched_descriptor_id=f.get("matched_descriptor_id"),
         ))
+
+    # Stage 2 of the hybrid pipeline (research Section 10.7): classify each learning
+    # outcome against the standards-descriptor pool for this review's frameworks/
+    # discipline, and persist the Template B contract per outcome.
+    outcomes = classification_agent.outcomes_from_curriculum_content(content)
+    if outcomes:
+        descriptor_query = db.query(StandardDescriptor)
+        if payload.target_frameworks:
+            descriptor_query = descriptor_query.filter(
+                StandardDescriptor.framework.in_(payload.target_frameworks)
+            )
+        candidate_descriptors = [
+            {"descriptor_id": d.descriptor_id, "text": d.text}
+            for d in descriptor_query.limit(200).all()
+        ]
+        classifications = classification_agent.classify_outcomes(outcomes, candidate_descriptors)
+        for c in classifications:
+            db.add(ComplianceClassification(
+                report_id=report.id,
+                course_code=c.get("course_code"),
+                outcome_text=c["outcome_text"],
+                label=c["label"],
+                confidence=c.get("confidence", 0.0),
+                matched_descriptor_id=c.get("matched_descriptor_id"),
+                matched_descriptor_text=c.get("matched_descriptor_text"),
+            ))
 
     db.commit()
     db.refresh(report)

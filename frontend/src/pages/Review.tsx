@@ -14,12 +14,22 @@ interface Finding {
   alternative_recommendation?: string | null;
 }
 
+interface Classification {
+  course_code?: string | null;
+  outcome_text: string;
+  label: "aligned" | "partially_aligned" | "not_aligned";
+  confidence: number;
+  matched_descriptor_id?: string | null;
+  matched_descriptor_text?: string | null;
+}
+
 interface ReviewReport {
   id: string;
   curriculum_id: string;
   overall_score: number | null;
   summary: string | null;
   findings: Finding[];
+  classifications: Classification[];
   created_at: string;
 }
 
@@ -27,6 +37,18 @@ const severityColor: Record<string, string> = {
   high: "bg-caution text-white",
   medium: "bg-caution-light text-caution",
   low: "bg-verified-light text-verified",
+};
+
+const labelStyle: Record<string, string> = {
+  aligned: "bg-verified-light text-verified",
+  partially_aligned: "bg-caution-light text-caution",
+  not_aligned: "bg-caution text-white",
+};
+
+const labelText: Record<string, string> = {
+  aligned: "Aligned",
+  partially_aligned: "Partially aligned",
+  not_aligned: "Not aligned",
 };
 
 export default function Review() {
@@ -174,6 +196,48 @@ export default function Review() {
               <p className="text-sm text-ink-light/50">No issues found.</p>
             )}
           </div>
+
+          {report.classifications && report.classifications.length > 0 && (
+            <div className="mt-6 border-t border-line pt-4">
+              <p className="mb-1 font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+                Compliance classification — outcome vs. matched descriptor
+              </p>
+              <p className="mb-3 text-xs text-ink-light/60">
+                Each learning outcome checked one-to-one against the closest descriptor in the
+                standards corpus for the selected frameworks.
+              </p>
+              <div className="space-y-2">
+                {report.classifications.map((c, i) => (
+                  <div key={i} className="rounded-sm border border-line p-3">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <span className={`rounded-sm px-1.5 py-0.5 font-mono text-[10px] uppercase ${labelStyle[c.label] || "bg-line text-ink"}`}>
+                        {labelText[c.label] || c.label}
+                      </span>
+                      {c.course_code && (
+                        <span className="font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+                          {c.course_code}
+                        </span>
+                      )}
+                      {c.matched_descriptor_id && (
+                        <span className="rounded-sm bg-ink px-1.5 py-0.5 font-mono text-[10px] text-paper">
+                          {c.matched_descriptor_id}
+                        </span>
+                      )}
+                      <span className="ml-auto font-mono text-[10px] text-ink-light/40">
+                        confidence {(c.confidence * 100).toFixed(0)}%
+                      </span>
+                    </div>
+                    <p className="mb-1 text-sm text-ink">{c.outcome_text}</p>
+                    {c.matched_descriptor_text && (
+                      <blockquote className="border-l border-line pl-2 font-mono text-xs italic text-ink-light/60">
+                        "{c.matched_descriptor_text}"
+                      </blockquote>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       ))}
     </div>

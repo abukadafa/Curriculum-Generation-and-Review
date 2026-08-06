@@ -34,6 +34,16 @@ class RoleEnum(str, enum.Enum):
     GUEST_REVIEWER = "guest_reviewer"
 
 
+class AlignmentLabel(str, enum.Enum):
+    """Tri-label compliance-classification output, matching Template B (research
+    proposal Section 10.8): the structured input/output contract for the
+    encoder-only classification component (fine-tuned DeBERTa-v3, per Section 10.4-10.6).
+    """
+    ALIGNED = "aligned"
+    PARTIALLY_ALIGNED = "partially_aligned"
+    NOT_ALIGNED = "not_aligned"
+
+
 class User(Base):
     __tablename__ = "users"
     id = Column(UUID(as_uuid=False), primary_key=True, default=gen_uuid)
@@ -61,6 +71,29 @@ class StandardDocument(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     chunks = relationship("DocumentChunk", back_populates="document", cascade="all, delete-orphan")
+    descriptors = relationship("StandardDescriptor", back_populates="document", cascade="all, delete-orphan")
+
+
+class StandardDescriptor(Base):
+    """A single, discrete, citable requirement/competency statement extracted from a
+    StandardDocument -- e.g. one NUC CCMAS learning-outcome descriptor. This is the
+    unit the classification layer matches curriculum learning outcomes against
+    (research Section 10.4/10.8, Template B's `matched_descriptor_id`).
+
+    Extraction here is LLM-based (see app.rag.extract_descriptors), a software
+    stand-in for the ground-truth labelled corpus described in Objective 2 of the
+    research proposal, pending the actual dataset-development and fine-tuning phases.
+    """
+    __tablename__ = "standard_descriptors"
+    id = Column(UUID(as_uuid=False), primary_key=True, default=gen_uuid)
+    document_id = Column(UUID(as_uuid=False), ForeignKey("standard_documents.id"), nullable=False)
+    descriptor_id = Column(String, nullable=False, index=True)  # human-readable code, e.g. "NUC-CCMAS-CS-042"
+    text = Column(Text, nullable=False)
+    framework = Column(String, nullable=False)
+    discipline = Column(String, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    document = relationship("StandardDocument", back_populates="descriptors")
 
 
 class DocumentChunk(Base):
@@ -106,6 +139,7 @@ class ReviewReport(Base):
 
     curriculum = relationship("Curriculum", back_populates="review_reports")
     findings = relationship("ReviewFinding", back_populates="report", cascade="all, delete-orphan")
+    classifications = relationship("ComplianceClassification", back_populates="report", cascade="all, delete-orphan")
 
 
 class ReviewFinding(Base):
@@ -121,8 +155,29 @@ class ReviewFinding(Base):
     confidence = Column(Float, nullable=False, default=0.0)
     recommendation = Column(Text, nullable=True)
     alternative_recommendation = Column(Text, nullable=True)
+    matched_descriptor_id = Column(String, nullable=True)  # StandardDescriptor.descriptor_id, if matched
 
     report = relationship("ReviewReport", back_populates="findings")
+
+
+class ComplianceClassification(Base):
+    """Per-learning-outcome classification record: the persisted form of Template B's
+    output contract (research Section 10.8) -- {label, confidence, matched_descriptor_id}
+    for one (learning-outcome, candidate descriptor) pair. Produced by
+    app.agents.classification and attached to a ReviewReport.
+    """
+    __tablename__ = "compliance_classifications"
+    id = Column(UUID(as_uuid=False), primary_key=True, default=gen_uuid)
+    report_id = Column(UUID(as_uuid=False), ForeignKey("review_reports.id"), nullable=False)
+    course_code = Column(String, nullable=True)
+    outcome_text = Column(Text, nullable=False)
+    label = Column(SAEnum(AlignmentLabel), nullable=False)
+    confidence = Column(Float, nullable=False, default=0.0)
+    matched_descriptor_id = Column(String, nullable=True)
+    matched_descriptor_text = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    report = relationship("ReviewReport", back_populates="classifications")
 
 
 class Feedback(Base):
