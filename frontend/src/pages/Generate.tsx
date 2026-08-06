@@ -4,14 +4,20 @@ import { api } from "../api";
 
 const FRAMEWORK_OPTIONS = [
   "NUC BMAS",
-  "CCMAS",
+  "NUC CCMAS",
+  "COREN",
+  "ICAN",
+  "NBTE",
+  "CPN",
   "ABET",
-  "UNESCO",
+  "UNESCO ESD",
   "Bologna Process",
-  "Washington Accord",
-  "CDIO Framework",
-  "AQRF",
-  "EQF",
+  "NDPA 2023",
+  "NITDA / NAIS",
+  "ISO/IEC 42001",
+  "ISO/IEC TR 24028",
+  "ISO/IEC 25010",
+  "ISO/IEC 23053",
 ];
 
 export default function Generate() {

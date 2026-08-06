@@ -74,10 +74,12 @@ export default function CurriculumDetail() {
   }, [id]);
 
   const runReview = async () => {
-    if (!id) return;
+    if (!id || !curriculum) return;
     setReviewing(true);
     try {
-      await api.runReview({ curriculum_id: id, target_frameworks: [] });
+      const sources = (curriculum.explanations || {})["_retrieved_sources"] || [];
+      const frameworks = Array.from(new Set(sources.map((s: any) => s.framework).filter(Boolean))) as string[];
+      await api.runReview({ curriculum_id: id, target_frameworks: frameworks });
       window.location.href = `/review?curriculum_id=${id}`;
     } catch (err: any) {
       setError(err.message);

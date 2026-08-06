@@ -93,7 +93,11 @@ def run_review(
     # Stage 2 of the hybrid pipeline (research Section 10.7): classify each learning
     # outcome against the standards-descriptor pool for this review's frameworks/
     # discipline, and persist the Template B contract per outcome.
-    outcomes = classification_agent.outcomes_from_curriculum_content(content)
+    if content:
+        outcomes = classification_agent.outcomes_from_curriculum_content(content)
+    else:
+        outcomes = classification_agent.outcomes_from_raw_text(payload.raw_curriculum_text)
+
     if outcomes:
         descriptor_query = db.query(StandardDescriptor)
         if payload.target_frameworks:

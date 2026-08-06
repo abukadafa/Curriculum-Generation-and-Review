@@ -138,3 +138,22 @@ def outcomes_from_curriculum_content(content: Optional[dict]) -> List[dict]:
         for lo in course.get("learning_outcomes", []) or []:
             outcomes.append({"course_code": course.get("code"), "outcome_text": lo})
     return outcomes
+
+
+def outcomes_from_raw_text(raw_text: Optional[str]) -> List[dict]:
+    """Extract learning outcomes and course codes from unstructured curriculum text using LLM."""
+    if not raw_text or not raw_text.strip():
+        return []
+
+    system_prompt = """You are the Outcome Extractor component of an academic curriculum platform.
+Analyze the provided curriculum text and extract all course learning-outcome statements.
+For each outcome statement, capture the course code (if visible, e.g. "CSC 101", otherwise null) and the outcome text itself.
+
+Return a single JSON object:
+{"outcomes": [{"course_code": str or null, "outcome_text": str}, ...]}
+"""
+    try:
+        result = llm.complete_json(system_prompt, f"Curriculum text:\n{raw_text}", max_tokens=4096)
+        return result.get("outcomes", [])
+    except Exception:
+        return []

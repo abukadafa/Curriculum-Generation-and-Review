@@ -51,6 +51,24 @@ const labelText: Record<string, string> = {
   not_aligned: "Not aligned",
 };
 
+const FRAMEWORK_OPTIONS = [
+  "NUC BMAS",
+  "NUC CCMAS",
+  "COREN",
+  "ICAN",
+  "NBTE",
+  "CPN",
+  "ABET",
+  "UNESCO ESD",
+  "Bologna Process",
+  "NDPA 2023",
+  "NITDA / NAIS",
+  "ISO/IEC 42001",
+  "ISO/IEC TR 24028",
+  "ISO/IEC 25010",
+  "ISO/IEC 23053",
+];
+
 export default function Review() {
   const [searchParams] = useSearchParams();
   const curriculumIdFromUrl = searchParams.get("curriculum_id") || "";
@@ -59,8 +77,13 @@ export default function Review() {
   const [rawText, setRawText] = useState("");
   const [mode, setMode] = useState<"existing" | "paste">(curriculumIdFromUrl ? "existing" : "existing");
   const [reports, setReports] = useState<ReviewReport[]>([]);
+  const [frameworks, setFrameworks] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const toggleFramework = (fw: string) => {
+    setFrameworks((prev) => (prev.includes(fw) ? prev.filter((f) => f !== fw) : [...prev, fw]));
+  };
 
   const loadReports = async (id: string) => {
     if (!id) return;
@@ -78,8 +101,8 @@ export default function Review() {
     try {
       const payload =
         mode === "existing"
-          ? { curriculum_id: curriculumId, target_frameworks: [] }
-          : { raw_curriculum_text: rawText, target_frameworks: [] };
+          ? { curriculum_id: curriculumId, target_frameworks: frameworks }
+          : { raw_curriculum_text: rawText, target_frameworks: frameworks };
       const report = await api.runReview(payload);
       setReports((prev) => [report, ...prev]);
       if (mode === "existing") setCurriculumId(curriculumId);
@@ -134,6 +157,28 @@ export default function Review() {
             className="w-full rounded-sm border border-line px-3 py-2 text-sm focus:border-ink"
           />
         )}
+
+        <div className="mt-4">
+          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+            Target frameworks for review
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {FRAMEWORK_OPTIONS.map((fw) => (
+              <button
+                type="button"
+                key={fw}
+                onClick={() => toggleFramework(fw)}
+                className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] ${
+                  frameworks.includes(fw)
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line text-ink-light/70 hover:border-ink"
+                }`}
+              >
+                {fw}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {error && <p className="mt-2 text-xs text-caution">{error}</p>}
 
