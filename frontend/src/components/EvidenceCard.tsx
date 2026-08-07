@@ -10,14 +10,14 @@ interface EvidenceCardProps {
 function ConfidenceDial({ value }: { value: number }) {
   const pct = Math.round(value * 100);
   const isLow = value < 0.5;
-  const color = isLow ? "#C97A2B" : "#3F7D6E";
+  const color = isLow ? "#B0421F" : "#1E8E5A";
   const circumference = 2 * Math.PI * 16;
   const offset = circumference * (1 - value);
 
   return (
     <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
       <svg width="40" height="40" viewBox="0 0 40 40" className="-rotate-90">
-        <circle cx="20" cy="20" r="16" fill="none" stroke="#D8DCE3" strokeWidth="3" />
+        <circle cx="20" cy="20" r="16" fill="none" stroke="#DCE3DD" strokeWidth="3" />
         <circle
           cx="20"
           cy="20"
@@ -72,14 +72,14 @@ export default function EvidenceCard({
         {evidence.map((e, i) => (
           <blockquote
             key={i}
-            className="border-l border-line pl-2 font-mono text-xs italic text-ink-light/70"
+            className="border-l border-line pl-2 font-mono text-xs italic text-ink-light/80"
           >
             "{e}"
           </blockquote>
         ))}
 
         {alternativeRecommendation && (
-          <p className="text-xs text-ink-light/80">
+          <p className="text-xs text-ink-light/90">
             <span className="font-medium text-ink">Alternative: </span>
             {alternativeRecommendation}
           </p>

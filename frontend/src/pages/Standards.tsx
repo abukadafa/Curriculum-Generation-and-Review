@@ -100,8 +100,8 @@ export default function Standards() {
 
   return (
     <div>
-      <h1 className="mb-1 font-display text-2xl font-medium text-ink">Standards corpus</h1>
-      <p className="mb-6 text-sm text-ink-light/70">
+      <h1 className="mb-1 font-display text-2xl font-semibold text-ink">Standards corpus</h1>
+      <p className="mb-6 text-sm text-ink-light/80">
         Documents ingested here are chunked, embedded, and retrieved to ground generation and
         review. Generation confidence for a section is only as good as the corpus behind it.
       </p>
@@ -111,7 +111,7 @@ export default function Standards() {
         className="mb-8 space-y-4 rounded-sm border border-line bg-white p-6"
       >
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Document title
           </label>
           <input
@@ -124,7 +124,7 @@ export default function Standards() {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
               Framework
             </label>
             <input
@@ -141,7 +141,7 @@ export default function Standards() {
             </datalist>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
               Discipline (optional)
             </label>
             <input
@@ -152,7 +152,7 @@ export default function Standards() {
           </div>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             File (PDF, DOCX, or text)
           </label>
           <input
@@ -183,15 +183,15 @@ export default function Standards() {
             >
               <div>
                 <p className="text-sm text-ink">{d.title}</p>
-                <p className="font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+                <p className="font-mono text-[10px] uppercase tracking-wide text-ink-light/65">
                   {d.framework} · {d.source_type} {d.discipline ? `· ${d.discipline}` : ""}
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-ink-light/50">
+                <span className="font-mono text-xs text-ink-light/65">
                   {d.raw_text_length.toLocaleString()} chars
                 </span>
-                <span className="text-xs text-ink-light/60">
+                <span className="text-xs text-ink-light/72">
                   {expandedDoc === d.id ? "Hide descriptors" : "View descriptors"}
                 </span>
               </div>
@@ -199,9 +199,9 @@ export default function Standards() {
             {expandedDoc === d.id && (
               <div className="border-t border-line bg-paper/60 px-4 py-3">
                 {loadingDescriptors && !descriptors[d.id] ? (
-                  <p className="text-xs text-ink-light/50">Loading extracted descriptors…</p>
+                  <p className="text-xs text-ink-light/65">Loading extracted descriptors…</p>
                 ) : (descriptors[d.id] || []).length === 0 ? (
-                  <p className="text-xs text-ink-light/50">
+                  <p className="text-xs text-ink-light/65">
                     No discrete descriptors were extracted from this document (it may be narrative
                     rather than requirement-structured text).
                   </p>
@@ -212,7 +212,7 @@ export default function Standards() {
                         <span className="shrink-0 rounded-sm bg-ink px-1.5 py-0.5 font-mono text-[10px] text-paper">
                           {desc.descriptor_id}
                         </span>
-                        <span className="text-ink-light/80">{desc.text}</span>
+                        <span className="text-ink-light/90">{desc.text}</span>
                       </li>
                     ))}
                   </ul>
@@ -222,7 +222,7 @@ export default function Standards() {
           </div>
         ))}
         {docs.length === 0 && (
-          <p className="text-sm text-ink-light/50">No standards documents ingested yet.</p>
+          <p className="text-sm text-ink-light/65">No standards documents ingested yet.</p>
         )}
       </div>
     </div>

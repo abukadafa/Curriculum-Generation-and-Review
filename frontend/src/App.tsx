@@ -12,14 +12,14 @@ import Users from "./pages/Users";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <p className="p-8 text-sm text-ink-light/60">Loading…</p>;
+  if (loading) return <p className="p-8 text-sm text-ink-light/72">Loading…</p>;
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
 function RequireAdmin({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <p className="p-8 text-sm text-ink-light/60">Loading…</p>;
+  if (loading) return <p className="p-8 text-sm text-ink-light/72">Loading…</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (user.role !== "super_administrator" && user.role !== "institution_administrator") {
     return <Navigate to="/" replace />;

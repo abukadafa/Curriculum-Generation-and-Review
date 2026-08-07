@@ -26,11 +26,11 @@ export default function Login() {
 
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="mb-1 font-display text-2xl font-medium text-ink">Sign in</h1>
-      <p className="mb-6 text-sm text-ink-light/70">Access the curriculum platform.</p>
+      <h1 className="mb-1 font-display text-2xl font-semibold text-ink">Sign in</h1>
+      <p className="mb-6 text-sm text-ink-light/80">Access the curriculum platform.</p>
       <form onSubmit={onSubmit} className="space-y-4 rounded-sm border border-line bg-white p-6">
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Email
           </label>
           <input
@@ -42,7 +42,7 @@ export default function Login() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Password
           </label>
           <input
@@ -62,7 +62,7 @@ export default function Login() {
           {loading ? "Signing in…" : "Sign in"}
         </button>
       </form>
-      <p className="mt-4 text-center text-xs text-ink-light/60">
+      <p className="mt-4 text-center text-xs text-ink-light/72">
         No account?{" "}
         <Link to="/register" className="text-verified underline">
           Register

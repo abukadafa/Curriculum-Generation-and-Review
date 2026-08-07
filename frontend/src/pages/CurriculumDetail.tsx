@@ -69,7 +69,7 @@ function ListSection({ title, items }: { title: string; items?: string[] }) {
   if (!items || items.length === 0) return null;
   return (
     <div>
-      <h3 className="mb-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-light/50">
+      <h3 className="mb-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-light/65">
         {title}
       </h3>
       <ul className="list-inside list-disc space-y-1 text-sm text-ink-light">
@@ -145,7 +145,7 @@ export default function CurriculumDetail() {
     }
   };
 
-  if (loading) return <p className="text-sm text-ink-light/60">Loading…</p>;
+  if (loading) return <p className="text-sm text-ink-light/72">Loading…</p>;
   if (error) return <p className="text-sm text-caution">{error}</p>;
   if (!curriculum) return null;
 
@@ -155,14 +155,14 @@ export default function CurriculumDetail() {
 
   return (
     <div>
-      <Link to="/" className="mb-4 inline-block text-xs text-ink-light/60 hover:text-ink">
+      <Link to="/" className="mb-4 inline-block text-xs text-ink-light/72 hover:text-ink">
         ← All curricula
       </Link>
 
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-medium text-ink">{curriculum.title}</h1>
-          <p className="text-sm text-ink-light/60">
+          <h1 className="font-display text-2xl font-semibold text-ink">{curriculum.title}</h1>
+          <p className="text-sm text-ink-light/72">
             {curriculum.discipline} · {curriculum.level} · {curriculum.status}
           </p>
         </div>
@@ -172,7 +172,7 @@ export default function CurriculumDetail() {
               <div className="font-display text-2xl text-ink">
                 {curriculum.quality_score?.toFixed(0)}
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+              <div className="font-mono text-[10px] uppercase tracking-wide text-ink-light/65">
                 quality score
               </div>
             </div>
@@ -212,7 +212,7 @@ export default function CurriculumDetail() {
         <div className="space-y-6 lg:col-span-2">
           {content.programme_philosophy && (
             <div>
-              <h3 className="mb-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-light/50">
+              <h3 className="mb-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-light/65">
                 Philosophy
               </h3>
               <p className="text-sm text-ink-light">{content.programme_philosophy}</p>
@@ -220,7 +220,7 @@ export default function CurriculumDetail() {
           )}
           {content.vision && (
             <div>
-              <h3 className="mb-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-light/50">
+              <h3 className="mb-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-light/65">
                 Vision
               </h3>
               <p className="text-sm text-ink-light">{content.vision}</p>
@@ -228,7 +228,7 @@ export default function CurriculumDetail() {
           )}
           {content.mission && (
             <div>
-              <h3 className="mb-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-light/50">
+              <h3 className="mb-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-light/65">
                 Mission
               </h3>
               <p className="text-sm text-ink-light">{content.mission}</p>
@@ -242,7 +242,7 @@ export default function CurriculumDetail() {
 
           {content.courses && content.courses.length > 0 && (
             <div>
-              <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wide text-ink-light/50">
+              <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wide text-ink-light/65">
                 Courses ({content.courses.length})
               </h3>
               <div className="space-y-3">
@@ -253,7 +253,7 @@ export default function CurriculumDetail() {
                         {c.code ? `${c.code} — ` : ""}
                         {c.title}
                       </h4>
-                      <span className="font-mono text-xs text-ink-light/60">
+                      <span className="font-mono text-xs text-ink-light/72">
                         {c.credit_units ?? "?"} units · {c.semester ?? "?"}
                       </span>
                     </div>
@@ -261,14 +261,14 @@ export default function CurriculumDetail() {
                       <p className="mb-2 text-sm text-ink-light">{c.description}</p>
                     )}
                     {c.learning_outcomes && c.learning_outcomes.length > 0 && (
-                      <ul className="list-inside list-disc text-xs text-ink-light/80">
+                      <ul className="list-inside list-disc text-xs text-ink-light/90">
                         {c.learning_outcomes.map((o, j) => (
                           <li key={j}>{o}</li>
                         ))}
                       </ul>
                     )}
                     {c.assessment_strategy && (
-                      <p className="mt-2 text-xs text-ink-light/60">
+                      <p className="mt-2 text-xs text-ink-light/72">
                         Assessment: {c.assessment_strategy}
                       </p>
                     )}
@@ -279,7 +279,7 @@ export default function CurriculumDetail() {
           )}
 
           <div className="rounded-sm border border-line bg-white p-4">
-            <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wide text-ink-light/50">
+            <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wide text-ink-light/65">
               Give feedback on this curriculum
             </h3>
             {feedbackSent ? (
@@ -294,7 +294,7 @@ export default function CurriculumDetail() {
                       className={`h-8 w-8 rounded-sm border font-mono text-xs ${
                         feedbackRating === n
                           ? "border-ink bg-ink text-paper"
-                          : "border-line text-ink-light/60"
+                          : "border-line text-ink-light/72"
                       }`}
                     >
                       {n}
@@ -320,7 +320,7 @@ export default function CurriculumDetail() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="font-mono text-[11px] uppercase tracking-wide text-ink-light/50">
+          <h3 className="font-mono text-[11px] uppercase tracking-wide text-ink-light/65">
             Explainability
           </h3>
           {Object.entries(explanations)
@@ -341,7 +341,7 @@ export default function CurriculumDetail() {
               </div>
             ))}
           {Object.keys(explanations).filter((k) => k !== "_retrieved_sources").length === 0 && (
-            <p className="text-xs text-ink-light/50">No explanation records available.</p>
+            <p className="text-xs text-ink-light/65">No explanation records available.</p>
           )}
         </div>
       </div>

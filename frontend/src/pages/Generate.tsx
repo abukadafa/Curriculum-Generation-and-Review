@@ -57,8 +57,8 @@ export default function Generate() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-1 font-display text-2xl font-medium text-ink">Generate a curriculum</h1>
-      <p className="mb-6 text-sm text-ink-light/70">
+      <h1 className="mb-1 font-display text-2xl font-semibold text-ink">Generate a curriculum</h1>
+      <p className="mb-6 text-sm text-ink-light/80">
         Output is grounded in whatever standards documents have been ingested for the frameworks
         you select below. Generation with no matching standards will run at low confidence — see
         the Standards page to ingest source material first.
@@ -66,7 +66,7 @@ export default function Generate() {
 
       <form onSubmit={onSubmit} className="space-y-5 rounded-sm border border-line bg-white p-6">
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Programme title
           </label>
           <input
@@ -80,7 +80,7 @@ export default function Generate() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
               Discipline
             </label>
             <input
@@ -92,7 +92,7 @@ export default function Generate() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
               Level
             </label>
             <select
@@ -109,7 +109,7 @@ export default function Generate() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
               Institution (optional)
             </label>
             <input
@@ -119,7 +119,7 @@ export default function Generate() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
               Duration (years)
             </label>
             <input
@@ -134,7 +134,7 @@ export default function Generate() {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Target frameworks
           </label>
           <div className="flex flex-wrap gap-2">
@@ -146,7 +146,7 @@ export default function Generate() {
                 className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] ${
                   frameworks.includes(fw)
                     ? "border-ink bg-ink text-paper"
-                    : "border-line text-ink-light/70 hover:border-ink"
+                    : "border-line text-ink-light/80 hover:border-ink"
                 }`}
               >
                 {fw}
@@ -156,7 +156,7 @@ export default function Generate() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Additional notes (optional)
           </label>
           <textarea

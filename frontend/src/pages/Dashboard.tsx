@@ -29,8 +29,8 @@ export default function Dashboard() {
     <div>
       <div className="mb-6 flex items-end justify-between">
         <div>
-          <h1 className="font-display text-2xl font-medium text-ink">Curricula</h1>
-          <p className="text-sm text-ink-light/70">
+          <h1 className="font-display text-2xl font-semibold text-ink">Curricula</h1>
+          <p className="text-sm text-ink-light/80">
             Generated and reviewed programmes, grounded in ingested standards.
           </p>
         </div>
@@ -42,12 +42,12 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      {loading && <p className="text-sm text-ink-light/60">Loading…</p>}
+      {loading && <p className="text-sm text-ink-light/72">Loading…</p>}
       {error && <p className="text-sm text-caution">{error}</p>}
 
       {!loading && curricula.length === 0 && (
         <div className="rounded-sm border border-dashed border-line bg-white p-10 text-center">
-          <p className="text-sm text-ink-light/70">
+          <p className="text-sm text-ink-light/80">
             No curricula yet. Generate one to get started — it will be grounded in whatever
             standards documents have been ingested under "Standards".
           </p>
@@ -62,7 +62,7 @@ export default function Dashboard() {
             className="block rounded-sm border border-line bg-white p-4 transition-colors hover:border-ink"
           >
             <div className="mb-2 flex items-start justify-between gap-2">
-              <h2 className="font-display text-base font-medium leading-snug text-ink">
+              <h2 className="font-display text-base font-semibold leading-snug text-ink">
                 {c.title}
               </h2>
               {c.quality_score !== null && (
@@ -77,10 +77,10 @@ export default function Dashboard() {
                 </span>
               )}
             </div>
-            <p className="text-xs text-ink-light/60">
+            <p className="text-xs text-ink-light/72">
               {c.discipline} · {c.level}
             </p>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-wide text-ink-light/65">
               {c.status}
             </p>
           </Link>

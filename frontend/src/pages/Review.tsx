@@ -115,8 +115,8 @@ export default function Review() {
 
   return (
     <div>
-      <h1 className="mb-1 font-display text-2xl font-medium text-ink">Curriculum review</h1>
-      <p className="mb-6 text-sm text-ink-light/70">
+      <h1 className="mb-1 font-display text-2xl font-semibold text-ink">Curriculum review</h1>
+      <p className="mb-6 text-sm text-ink-light/80">
         Detects outdated content, missing outcomes, weak assessments, and accreditation gaps
         against the ingested standards corpus.
       </p>
@@ -126,7 +126,7 @@ export default function Review() {
           <button
             onClick={() => setMode("existing")}
             className={`rounded-sm px-3 py-1.5 text-xs ${
-              mode === "existing" ? "bg-ink text-paper" : "border border-line text-ink-light/70"
+              mode === "existing" ? "bg-ink text-paper" : "border border-line text-ink-light/80"
             }`}
           >
             Review a generated curriculum
@@ -134,7 +134,7 @@ export default function Review() {
           <button
             onClick={() => setMode("paste")}
             className={`rounded-sm px-3 py-1.5 text-xs ${
-              mode === "paste" ? "bg-ink text-paper" : "border border-line text-ink-light/70"
+              mode === "paste" ? "bg-ink text-paper" : "border border-line text-ink-light/80"
             }`}
           >
             Paste external curriculum text
@@ -159,7 +159,7 @@ export default function Review() {
         )}
 
         <div className="mt-4">
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Target frameworks for review
           </label>
           <div className="flex flex-wrap gap-2">
@@ -171,7 +171,7 @@ export default function Review() {
                 className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] ${
                   frameworks.includes(fw)
                     ? "border-ink bg-ink text-paper"
-                    : "border-line text-ink-light/70 hover:border-ink"
+                    : "border-line text-ink-light/80 hover:border-ink"
                 }`}
               >
                 {fw}
@@ -200,7 +200,7 @@ export default function Review() {
                 <div className="font-display text-xl text-ink">
                   {report.overall_score?.toFixed(0)}
                 </div>
-                <div className="font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+                <div className="font-mono text-[10px] uppercase tracking-wide text-ink-light/65">
                   overall score
                 </div>
               </div>
@@ -218,17 +218,17 @@ export default function Review() {
                   >
                     {f.severity}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+                  <span className="font-mono text-[10px] uppercase tracking-wide text-ink-light/65">
                     {f.category.replace(/_/g, " ")}
                   </span>
-                  <span className="ml-auto font-mono text-[10px] text-ink-light/40">
+                  <span className="ml-auto font-mono text-[10px] text-ink-light/60">
                     confidence {(f.confidence * 100).toFixed(0)}%
                   </span>
                 </div>
                 <p className="mb-1 text-sm text-ink">{f.description}</p>
-                <p className="mb-1 text-xs text-ink-light/70">{f.reason}</p>
+                <p className="mb-1 text-xs text-ink-light/80">{f.reason}</p>
                 {f.evidence && (
-                  <blockquote className="mb-1 border-l border-line pl-2 font-mono text-xs italic text-ink-light/60">
+                  <blockquote className="mb-1 border-l border-line pl-2 font-mono text-xs italic text-ink-light/72">
                     "{f.evidence}"
                   </blockquote>
                 )}
@@ -238,16 +238,16 @@ export default function Review() {
               </div>
             ))}
             {report.findings.length === 0 && (
-              <p className="text-sm text-ink-light/50">No issues found.</p>
+              <p className="text-sm text-ink-light/65">No issues found.</p>
             )}
           </div>
 
           {report.classifications && report.classifications.length > 0 && (
             <div className="mt-6 border-t border-line pt-4">
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+              <p className="mb-1 font-mono text-[10px] uppercase tracking-wide text-ink-light/65">
                 Compliance classification — outcome vs. matched descriptor
               </p>
-              <p className="mb-3 text-xs text-ink-light/60">
+              <p className="mb-3 text-xs text-ink-light/72">
                 Each learning outcome checked one-to-one against the closest descriptor in the
                 standards corpus for the selected frameworks.
               </p>
@@ -259,7 +259,7 @@ export default function Review() {
                         {labelText[c.label] || c.label}
                       </span>
                       {c.course_code && (
-                        <span className="font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+                        <span className="font-mono text-[10px] uppercase tracking-wide text-ink-light/65">
                           {c.course_code}
                         </span>
                       )}
@@ -268,13 +268,13 @@ export default function Review() {
                           {c.matched_descriptor_id}
                         </span>
                       )}
-                      <span className="ml-auto font-mono text-[10px] text-ink-light/40">
+                      <span className="ml-auto font-mono text-[10px] text-ink-light/60">
                         confidence {(c.confidence * 100).toFixed(0)}%
                       </span>
                     </div>
                     <p className="mb-1 text-sm text-ink">{c.outcome_text}</p>
                     {c.matched_descriptor_text && (
-                      <blockquote className="border-l border-line pl-2 font-mono text-xs italic text-ink-light/60">
+                      <blockquote className="border-l border-line pl-2 font-mono text-xs italic text-ink-light/72">
                         "{c.matched_descriptor_text}"
                       </blockquote>
                     )}

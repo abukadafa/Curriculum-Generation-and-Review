@@ -96,8 +96,8 @@ export default function Users() {
     <div className="relative">
       <div className="mb-6 flex items-end justify-between">
         <div>
-          <h1 className="font-display text-2xl font-medium text-ink">User Management</h1>
-          <p className="text-sm text-ink-light/70">
+          <h1 className="font-display text-2xl font-semibold text-ink">User Management</h1>
+          <p className="text-sm text-ink-light/80">
             View all registered platform members and enroll new faculty, planners, or reviewers.
           </p>
         </div>
@@ -109,14 +109,14 @@ export default function Users() {
         </button>
       </div>
 
-      {loading && <p className="text-sm text-ink-light/60">Loading users…</p>}
+      {loading && <p className="text-sm text-ink-light/72">Loading users…</p>}
       {error && <p className="text-sm text-caution">{error}</p>}
 
       {!loading && !error && (
         <div className="overflow-x-auto rounded-sm border border-line bg-white">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-line bg-slate-50 font-mono text-[10px] uppercase tracking-wider text-ink-light/60">
+              <tr className="border-b border-line bg-slate-50 font-mono text-[10px] uppercase tracking-wider text-ink-light/72">
                 <th className="px-6 py-3 font-medium">Full Name</th>
                 <th className="px-6 py-3 font-medium">Email</th>
                 <th className="px-6 py-3 font-medium">Role</th>
@@ -127,7 +127,7 @@ export default function Users() {
               {users.map((u) => (
                 <tr key={u.id} className="hover:bg-slate-50/50 transition-colors">
                   <td className="px-6 py-4 font-medium">{u.full_name}</td>
-                  <td className="px-6 py-4 text-ink-light/80">{u.email}</td>
+                  <td className="px-6 py-4 text-ink-light/90">{u.email}</td>
                   <td className="px-6 py-4">
                     <span
                       className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${getRoleBadgeClass(
@@ -137,7 +137,7 @@ export default function Users() {
                       {u.role.replace(/_/g, " ")}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-ink-light/80">{u.institution || "—"}</td>
+                  <td className="px-6 py-4 text-ink-light/90">{u.institution || "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -150,13 +150,13 @@ export default function Users() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-sm border border-line bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-lg font-medium text-ink">Enroll New User</h2>
+              <h2 className="font-display text-lg font-semibold text-ink">Enroll New User</h2>
               <button
                 onClick={() => {
                   setModalOpen(false);
                   setEnrollError(null);
                 }}
-                className="text-ink-light/60 hover:text-ink text-xl font-light"
+                className="text-ink-light/72 hover:text-ink text-xl font-light"
               >
                 &times;
               </button>
@@ -164,7 +164,7 @@ export default function Users() {
 
             <form onSubmit={handleEnroll} className="space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
                   Full Name
                 </label>
                 <input
@@ -177,7 +177,7 @@ export default function Users() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
                   Email
                 </label>
                 <input
@@ -191,7 +191,7 @@ export default function Users() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+                <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
                   Temporary Password
                 </label>
                 <input
@@ -207,7 +207,7 @@ export default function Users() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+                  <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
                     Role
                   </label>
                   <select
@@ -224,7 +224,7 @@ export default function Users() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+                  <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
                     Institution (optional)
                   </label>
                   <input

@@ -20,13 +20,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-paper">
-      <header className="border-b border-line bg-white">
+      <header className="border-b-2 border-gold bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-baseline gap-2">
-            <span className="font-display text-xl font-medium tracking-tight text-ink">
+            <span className="font-display text-xl font-semibold tracking-tight text-ink">
               Curriculum AI
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-ink-light/50">
+            <span className="font-mono text-[11px] uppercase tracking-widest text-gold-dark/80">
               research platform
             </span>
           </div>
@@ -37,7 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 to={item.to}
                 className={({ isActive }) =>
                   `font-body text-sm transition-colors ${
-                    isActive ? "text-ink font-medium" : "text-ink-light/60 hover:text-ink"
+                    isActive ? "text-ink font-medium" : "text-ink-light/72 hover:text-ink"
                   }`
                 }
               >
@@ -48,7 +48,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-3 border-l border-line pl-6">
                 <div className="text-right leading-tight">
                   <div className="text-xs font-medium text-ink">{user.full_name}</div>
-                  <div className="font-mono text-[10px] uppercase tracking-wide text-ink-light/50">
+                  <div className="font-mono text-[10px] uppercase tracking-wide text-ink-light/65">
                     {user.role.replace(/_/g, " ")}
                   </div>
                 </div>

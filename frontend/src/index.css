@@ -4,10 +4,10 @@
 
 @layer base {
   ::selection {
-    background-color: #101b3320;
+    background-color: #0b3d2c26;
   }
   :focus-visible {
-    outline: 2px solid #3f7d6e;
+    outline: 2px solid #b4902c;
     outline-offset: 2px;
   }
 }

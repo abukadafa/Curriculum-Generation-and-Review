@@ -51,11 +51,11 @@ export default function Register() {
 
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="mb-1 font-display text-2xl font-medium text-ink">Register</h1>
-      <p className="mb-6 text-sm text-ink-light/70">Create an account for your role.</p>
+      <h1 className="mb-1 font-display text-2xl font-semibold text-ink">Register</h1>
+      <p className="mb-6 text-sm text-ink-light/80">Create an account for your role.</p>
       <form onSubmit={onSubmit} className="space-y-4 rounded-sm border border-line bg-white p-6">
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Full name
           </label>
           <input
@@ -66,7 +66,7 @@ export default function Register() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Email
           </label>
           <input
@@ -78,7 +78,7 @@ export default function Register() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Password
           </label>
           <input
@@ -91,7 +91,7 @@ export default function Register() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Role
           </label>
           <select
@@ -107,7 +107,7 @@ export default function Register() {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/60">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-light/72">
             Institution (optional)
           </label>
           <input
@@ -140,7 +140,7 @@ export default function Register() {
           {loading ? "Creating account…" : "Create account"}
         </button>
       </form>
-      <p className="mt-4 text-center text-xs text-ink-light/60">
+      <p className="mt-4 text-center text-xs text-ink-light/72">
         Already have an account?{" "}
         <Link to="/login" className="text-verified underline">
           Sign in

@@ -4,20 +4,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: "#F1F3F6",
+        paper: "#FFFFFF",
         ink: {
-          DEFAULT: "#101B33",
-          light: "#28324A",
+          DEFAULT: "#0B3D2C",
+          light: "#1C5940",
         },
         verified: {
-          DEFAULT: "#3F7D6E",
-          light: "#E7F1EE",
+          DEFAULT: "#1E8E5A",
+          light: "#E6F5EC",
         },
         caution: {
-          DEFAULT: "#C97A2B",
-          light: "#FBEEE1",
+          DEFAULT: "#B0421F",
+          light: "#FBEAE2",
         },
-        line: "#D8DCE3",
+        gold: {
+          DEFAULT: "#B4902C",
+          light: "#FAF3DE",
+          dark: "#8A6D1E",
+        },
+        line: "#DCE3DD",
       },
       fontFamily: {
         display: ["'Fraunces'", "serif"],
